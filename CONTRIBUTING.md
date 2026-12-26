@@ -14,8 +14,8 @@ Please keep these core goals in mind when proposing changes:
 ## Development & Build
 
 ```powershell
-# Release build
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Config Release
+# Release build + unit tests (/W4 /WX)
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Config Release -Test
 
 # Debug build
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Config Debug

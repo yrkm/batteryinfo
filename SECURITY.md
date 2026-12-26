@@ -8,6 +8,7 @@ BatteryInfo is designed with a minimal attack surface:
 - **No elevated privileges**: Runs under standard user permissions without UAC elevation.
 - **No network access**: Does not open sockets, send telemetry, or check for updates online.
 - **No persistent writes**: Does not write to the filesystem or Windows Registry (clipboard copy only happens on explicit user action).
+- **Binary & DLL hardening**: Compiled with `/GS`, `/guard:cf` (Control Flow Guard), `/CETCOMPAT` (Intel CET Shadow Stack), ASLR (`/DYNAMICBASE` + `/HIGHENTROPYVA`), and DEP (`/NXCOMPAT`). Non-KnownDLLs (`setupapi.dll`, `powrprof.dll`, `dwmapi.dll`) are delay-loaded after `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)` to prevent DLL preloading attacks (e.g., when launched from `Downloads`).
 
 ## Reporting a Vulnerability
 

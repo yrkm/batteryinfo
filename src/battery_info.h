@@ -111,6 +111,11 @@ struct SystemPowerSnapshot {
 
 SystemPowerSnapshot QuerySystemPowerSnapshot();
 
+// Pure calculation helpers (also covered by unit tests)
+HealthGrade ClassifyHealth(double healthPercent);
+void ComputeHealthMetrics(BatteryRecord& rec);
+void ResolveEstimatedTime(BatteryRecord& rec, bool hasDriverEstSec, uint32_t driverEstSec, uint32_t osLifeTimeSec);
+
 // Localized formatting helpers
 std::wstring HealthGradeLabel(HealthGrade grade, Language lang);
 std::wstring PowerStateLabel(PowerStateKind kind, Language lang);

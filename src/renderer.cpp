@@ -251,19 +251,19 @@ HFONT CreateScaledFont(const wchar_t* faceName, float logicalPx, int weight, flo
 
 std::wstring FormatFixed1(double v) {
     wchar_t buf[32]{};
-    swprintf_s(buf, L"%.1f", v);
+    _snwprintf_s(buf, _countof(buf), _TRUNCATE, L"%.1f", v);
     return buf;
 }
 
 std::wstring FormatFixed2(double v) {
     wchar_t buf[32]{};
-    swprintf_s(buf, L"%.2f", v);
+    _snwprintf_s(buf, _countof(buf), _TRUNCATE, L"%.2f", v);
     return buf;
 }
 
 std::wstring FormatIntWithCommas(uint32_t value) {
     wchar_t raw[16]{};
-    swprintf_s(raw, L"%u", value);
+    _snwprintf_s(raw, _countof(raw), _TRUNCATE, L"%u", value);
     std::wstring s(raw);
     std::wstring out;
     out.reserve(s.size() + 4);
@@ -357,7 +357,7 @@ float UiRenderer::CalculateLogicalHeight(const UiState& state) const {
 
 void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, const UiState& state, const ThemePalette& t) {
     hitAreas_.clear();
-    if (clientW <= 0 || clientH <= 0) return;
+    if (clientW <= 0 || clientH <= 0 || clientW > 8192 || clientH > 8192) return;
 
     const auto& tr = GetStrings(state.language);
     fonts_.Ensure(dpiScale, tr.uiFontName);
@@ -519,7 +519,7 @@ void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, 
 
             s.DrawCard(tx, y, tabW, 32.0f, 8.0f, fill, border);
 
-            swprintf_s(fmtBuf, tr.batteryTabFmt, i + 1);
+            _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.batteryTabFmt, i + 1);
             std::wstring tabLabel(fmtBuf);
             if (!item.deviceName.empty()) {
                 tabLabel += L" (" + item.deviceName + L")";
@@ -543,7 +543,7 @@ void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, 
         s.DrawTextLogical(tr.healthSectionTitle, fonts_.section, t.textSecondary, ix, y + 14.0f, iw - 120.0f, 20.0f);
 
         if (b.hasHealth) {
-            swprintf_s(fmtBuf, tr.wearBadgeFmt, b.wearPercent);
+            _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.wearBadgeFmt, b.wearPercent);
             std::wstring wearText(fmtBuf);
             COLORREF wearColor = HealthColor(t, b.healthGrade);
             COLORREF wearBg = HealthBgColor(t, b.healthGrade);
@@ -569,13 +569,13 @@ void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, 
             std::wstring lostStr;
             if (b.isRelativeCapacity) {
                 if (b.lostCapacity > 0) {
-                    swprintf_s(fmtBuf, tr.lostRelativeFmt, static_cast<long long>(b.lostCapacity));
+                    _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.lostRelativeFmt, static_cast<long long>(b.lostCapacity));
                     lostStr = fmtBuf;
                 } else {
                     lostStr = tr.noWearText;
                 }
             } else if (b.lostCapacity > 0) {
-                swprintf_s(fmtBuf, tr.lostCapacityFmt, static_cast<double>(b.lostCapacity) / 1000.0);
+                _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.lostCapacityFmt, static_cast<double>(b.lostCapacity) / 1000.0);
                 lostStr = fmtBuf;
             } else {
                 lostStr = tr.asNewText;
@@ -585,7 +585,7 @@ void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, 
             std::wstring cycleStr;
             if (b.hasCycleCount) {
                 std::wstring numStr = FormatIntWithCommas(b.cycleCount);
-                swprintf_s(fmtBuf, tr.cycleCountFmt, numStr.c_str());
+                _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.cycleCountFmt, numStr.c_str());
                 cycleStr = fmtBuf;
             } else {
                 cycleStr = tr.cycleUnknown;
@@ -596,7 +596,7 @@ void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, 
 
             std::wstring fullStr = FormatCapacityShort(b.fullChargedCapacity, b.isRelativeCapacity);
             std::wstring desStr = FormatCapacityShort(b.designedCapacity, b.isRelativeCapacity);
-            swprintf_s(fmtBuf, tr.capSummaryFmt, fullStr.c_str(), desStr.c_str());
+            _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.capSummaryFmt, fullStr.c_str(), desStr.c_str());
             s.DrawTextLogical(fmtBuf, fonts_.label, t.textPrimary, ix, y + 118.0f, iw - 145.0f, 20.0f);
 
             if (!b.isRelativeCapacity) {
@@ -660,11 +660,11 @@ void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, 
             if (b.hasEstimatedSeconds) {
                 std::wstring dur = FormatDurationLocalized(b.estimatedSeconds, state.language);
                 if (b.estimatedIsToFull) {
-                    swprintf_s(fmtBuf, tr.estToFullFmt, dur.c_str());
+                    _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.estToFullFmt, dur.c_str());
                 } else if (b.estimatedIsCalculated) {
-                    swprintf_s(fmtBuf, tr.estRemainCalcFmt, dur.c_str());
+                    _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.estRemainCalcFmt, dur.c_str());
                 } else {
-                    swprintf_s(fmtBuf, tr.estRemainFmt, dur.c_str());
+                    _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.estRemainFmt, dur.c_str());
                 }
                 timeInfo = fmtBuf;
             } else if (b.stateKind == PowerStateKind::FullOnAc) {
@@ -728,7 +728,7 @@ void UiRenderer::Render(HDC targetDc, int clientW, int clientH, float dpiScale, 
 
             std::wstring voltStr;
             if (b.hasVoltage) {
-                swprintf_s(fmtBuf, tr.voltageFmt, static_cast<double>(b.voltageMv) / 1000.0);
+                _snwprintf_s(fmtBuf, _countof(fmtBuf), _TRUNCATE, tr.voltageFmt, static_cast<double>(b.voltageMv) / 1000.0);
                 voltStr = fmtBuf;
             } else {
                 voltStr = tr.voltageUnknown;

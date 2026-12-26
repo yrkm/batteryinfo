@@ -93,22 +93,34 @@ void FitWindowToContent(AppContext& app, bool centerOnScreen) {
     SetWindowPos(app.hwnd, nullptr, 0, 0, winW, winH, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
-void CopyTextToClipboard(HWND hwnd, const std::wstring& text) {
-    if (!OpenClipboard(hwnd)) return;
-    EmptyClipboard();
+bool CopyTextToClipboard(HWND hwnd, const std::wstring& text) {
+    if (!OpenClipboard(hwnd)) return false;
+    if (!EmptyClipboard()) {
+        CloseClipboard();
+        return false;
+    }
     size_t bytes = (text.size() + 1) * sizeof(wchar_t);
     HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, bytes);
-    if (hMem) {
-        void* ptr = GlobalLock(hMem);
-        if (ptr) {
-            memcpy(ptr, text.c_str(), bytes);
-            GlobalUnlock(hMem);
-            SetClipboardData(CF_UNICODETEXT, hMem);
-        } else {
-            GlobalFree(hMem);
-        }
+    if (!hMem) {
+        CloseClipboard();
+        return false;
+    }
+    void* ptr = GlobalLock(hMem);
+    if (!ptr) {
+        GlobalFree(hMem);
+        CloseClipboard();
+        return false;
+    }
+    memcpy(ptr, text.c_str(), bytes);
+    GlobalUnlock(hMem);
+
+    if (!SetClipboardData(CF_UNICODETEXT, hMem)) {
+        GlobalFree(hMem);
+        CloseClipboard();
+        return false;
     }
     CloseClipboard();
+    return true;
 }
 
 void RefreshData(AppContext& app, bool allowResize) {
@@ -125,10 +137,11 @@ void RefreshData(AppContext& app, bool allowResize) {
 
 void TriggerCopy(AppContext& app) {
     std::wstring summary = binfo::BuildSummaryClipboardText(app.state.snapshot, app.state.selectedBattery, app.state.language);
-    CopyTextToClipboard(app.hwnd, summary);
-    app.state.copiedFeedback = true;
-    SetTimer(app.hwnd, kTimerCopyReset, 1500, nullptr);
-    InvalidateRect(app.hwnd, nullptr, FALSE);
+    if (CopyTextToClipboard(app.hwnd, summary)) {
+        app.state.copiedFeedback = true;
+        SetTimer(app.hwnd, kTimerCopyReset, 1500, nullptr);
+        InvalidateRect(app.hwnd, nullptr, FALSE);
+    }
 }
 
 void ShowLanguageMenu(AppContext& app) {
@@ -410,6 +423,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 } // namespace
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int nCmdShow) {
+    // Prevent DLL preloading / hijacking from the executable's folder (e.g. Downloads)
+    // before any delay-loaded system DLLs (setupapi, powrprof, dwmapi) are resolved.
+    SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
+
     WNDCLASSEXW wc{};
     wc.cbSize = sizeof(wc);
     wc.style = CS_HREDRAW | CS_VREDRAW;

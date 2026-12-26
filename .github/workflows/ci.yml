@@ -20,14 +20,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - name: Build Release EXE
+      - name: Build Release EXE and run unit tests
         shell: pwsh
         run: |
-          powershell -ExecutionPolicy Bypass -File .\build.ps1 -Config Release
+          powershell -ExecutionPolicy Bypass -File .\build.ps1 -Config Release -Test
 
       - name: Check binary size and SHA256
         shell: pwsh
@@ -40,7 +40,7 @@ jobs:
           Get-Content "build\Release\BatteryInfo.exe.sha256"
 
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: BatteryInfo-win64
           path: |

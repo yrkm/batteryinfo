@@ -1,11 +1,30 @@
 #include <windows.h>
 
+#ifndef APP_VER_MAJOR
+#define APP_VER_MAJOR 1
+#endif
+#ifndef APP_VER_MINOR
+#define APP_VER_MINOR 0
+#endif
+#ifndef APP_VER_PATCH
+#define APP_VER_PATCH 0
+#endif
+#ifndef APP_VER_BUILD
+#define APP_VER_BUILD 0
+#endif
+#ifndef APP_VER_STR
+#define APP_VER_STR "1.0.0.0"
+#endif
+#ifndef APP_MANIFEST_PATH
+#define APP_MANIFEST_PATH "app.manifest"
+#endif
+
 1 ICON "app.ico"
-1 RT_MANIFEST "app.manifest"
+1 RT_MANIFEST APP_MANIFEST_PATH
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,0,0,0
- PRODUCTVERSION 1,0,0,0
+ FILEVERSION APP_VER_MAJOR,APP_VER_MINOR,APP_VER_PATCH,APP_VER_BUILD
+ PRODUCTVERSION APP_VER_MAJOR,APP_VER_MINOR,APP_VER_PATCH,APP_VER_BUILD
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS VOS_NT_WINDOWS32
@@ -18,12 +37,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "yrkm"
             VALUE "FileDescription", "BatteryInfo - Lightweight Battery Health & Status Monitor"
-            VALUE "FileVersion", "1.0.0.0"
+            VALUE "FileVersion", APP_VER_STR
             VALUE "InternalName", "BatteryInfo"
             VALUE "LegalCopyright", "Copyright (c) 2026 yrkm (MIT License)"
             VALUE "OriginalFilename", "BatteryInfo.exe"
             VALUE "ProductName", "BatteryInfo"
-            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "ProductVersion", APP_VER_STR
         END
     END
     BLOCK "VarFileInfo"
