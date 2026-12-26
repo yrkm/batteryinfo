@@ -5,6 +5,7 @@
 A tiny, instant-launch, single-executable Windows utility for checking laptop battery health, wear level, and real-time power status at a glance.
 
 Built from scratch in **C++20** with **pure Win32 API & GDI** (no Electron, no WebView2, no .NET runtime, no GDI+, no VC++ redistributable required).
+<img width="562" height="578" alt="image" src="https://github.com/user-attachments/assets/547413a2-c5b9-4a9f-a4a6-0699ebff7a65" />
 
 ## Highlights
 
