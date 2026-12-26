@@ -6,6 +6,8 @@
 
 **C++20 ＋ 純 Win32 API / GDI** で完全新規実装しており、Electron・WebView2・.NETランタイム・GDI+・VC++再頒布可能パッケージを一切使用しません。
 
+<img width="562" height="578" alt="image" src="https://github.com/user-attachments/assets/977be3c3-dfc5-4b61-b47e-260279c85f77" />
+
 ## 主な特徴
 
 - **約 200 KB の完全単一EXE・展開なし爆速起動**: `/MT` 静的リンクにより、Windows標準DLLのみでどのPCでも即座に起動します。
