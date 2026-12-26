@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build Release EXE
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\build.ps1 -Config Release
+
+      - name: Generate SHA256 checksum
+        shell: pwsh
+        run: |
+          $exe = Get-Item "build\Release\BatteryInfo.exe"
+          $sizeKB = [math]::Round($exe.Length / 1KB, 1)
+          Write-Host "Release binary size: $sizeKB KB ($($exe.Length) bytes)"
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  BatteryInfo.exe" | Out-File -Encoding ascii "build\Release\BatteryInfo.exe.sha256"
+          Get-Content "build\Release\BatteryInfo.exe.sha256"
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          gh release create $tag `
+            "build\Release\BatteryInfo.exe" `
+            "build\Release\BatteryInfo.exe.sha256" `
+            --title "BatteryInfo $tag" `
+            --generate-notes

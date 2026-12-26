@@ -1,0 +1,7 @@
+build/
+out/
+*.obj
+*.res
+*.pdb
+*.ilk
+.vs/
