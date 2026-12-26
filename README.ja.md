@@ -5,6 +5,7 @@
 ノートPCのバッテリー健全度・劣化率・充放電状態を一目で確認できる、超軽量・単一EXEのWindows向けバッテリー確認ツールです。
 
 **C++20 ＋ 純 Win32 API / GDI** で完全新規実装しており、Electron・WebView2・.NETランタイム・GDI+・VC++再頒布可能パッケージを一切使用しません。
+
 <img width="562" height="578" alt="image" src="https://github.com/user-attachments/assets/977be3c3-dfc5-4b61-b47e-260279c85f77" />
 
 ## 主な特徴
